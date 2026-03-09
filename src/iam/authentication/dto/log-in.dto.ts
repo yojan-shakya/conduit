@@ -1,12 +1,18 @@
 import { Type } from 'class-transformer';
-import { IsEmail, MinLength, ValidateNested } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 
 export class UserLoginDto {
   @IsEmail()
-  // todo @IsNotEmpty() - see what the diff is with and without
+  @IsNotEmpty()
   email: string;
 
   // todo: character requirements
+  @IsNotEmpty()
   @MinLength(8)
   password: string;
 }

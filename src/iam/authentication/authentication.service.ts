@@ -17,7 +17,7 @@ import { ActiveUserData } from './interfaces/active-user-data.interface';
 import { randomUUID } from 'crypto';
 import { RefreshToken } from './entities/refresh-token.entity';
 import { HashingService } from '../hashing/hashing.service';
-import { UserResponseDto } from 'src/user/dto/user-response.dto';
+import { UserWrapperResponseDto } from 'src/user/dto/user-response.dto';
 
 @Injectable()
 export class AuthenticationService {
@@ -58,12 +58,12 @@ export class AuthenticationService {
       savedUser.id,
       savedUser.email,
     );
-    return UserResponseDto.fromEntity(savedUser, accessToken);
+    return UserWrapperResponseDto.fromEntity(savedUser, accessToken);
   }
 
-  async signIn(userLoginRequestDto: UserLoginRequestDto) {
+  async signIn({ user: requestUser }: UserLoginRequestDto) {
     const dbUser = await this.userRepository.findOneByOrFail({
-      email: userLoginRequestDto.user.email,
+      email: requestUser.email,
     });
 
     if (!dbUser) {
@@ -71,7 +71,7 @@ export class AuthenticationService {
     }
 
     const isEqual = await this.hashingService.compare(
-      userLoginRequestDto.user.password,
+      requestUser.password,
       dbUser.password,
     );
 
@@ -79,7 +79,9 @@ export class AuthenticationService {
       throw new UnauthorizedException('Password does not match.');
     }
 
-    return this._generateTokens(dbUser.id, dbUser.email);
+    const { accessToken } = await this._generateTokens(dbUser.id, dbUser.email);
+
+    return UserWrapperResponseDto.fromEntity(dbUser, accessToken);
   }
 
   async refreshTokens(refreshTokenDto: RefreshTokenDto) {

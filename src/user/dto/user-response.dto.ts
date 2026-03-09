@@ -1,26 +1,26 @@
 import { Expose, plainToInstance } from 'class-transformer';
 import { User } from '../entities/user.entity';
 
-export class UserResponseDto {
-  user: UserDto;
+export class UserWrapperResponseDto {
+  user: UserResponseDto;
 
-  static fromEntity(user: User, token: string): UserResponseDto {
+  static fromEntity(user: User, token: string): UserWrapperResponseDto {
     return {
-      user: UserDto.fromEntity(user, token),
+      user: UserResponseDto.fromEntity(user, token),
     };
   }
 }
 
-export class UserDto {
+export class UserResponseDto {
   @Expose() email: string;
   @Expose() username: string;
   @Expose() bio?: string;
   @Expose() image?: string;
   @Expose() token: string;
 
-  static fromEntity(user: User, token: string): UserDto {
+  static fromEntity(user: User, token: string): UserResponseDto {
     return plainToInstance(
-      UserDto,
+      UserResponseDto,
       { ...user, token },
       { excludeExtraneousValues: true },
     );
