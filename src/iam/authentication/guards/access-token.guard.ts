@@ -41,6 +41,11 @@ export class AccessTokenGuard implements CanActivate {
   }
 
   extractTokenFromHeader(request: Request) {
-    return request.headers.authorization?.split(' ')[1];
+    const [str, token] = request.headers.authorization?.split(' ') || [];
+
+    if (str !== 'Token') {
+      throw new UnauthorizedException('Please provide token');
+    }
+    return token;
   }
 }

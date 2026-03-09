@@ -18,16 +18,16 @@ export class User {
   @Column()
   username: string;
 
-  @Column()
+  @Column({ nullable: true })
   bio?: string;
 
-  @Column()
+  @Column({ nullable: true })
   image?: string;
 
   @OneToMany(() => UserFollow, (userFollow) => userFollow.follower)
   followers: UserFollow[];
 
-  @OneToMany(() => UserFollow, (userFollow) => userFollow.follower)
+  @OneToMany(() => UserFollow, (userFollow) => userFollow.following)
   following: UserFollow[];
 
   @OneToMany(() => FavoriteArticle, (favoriteArticle) => favoriteArticle.user)
