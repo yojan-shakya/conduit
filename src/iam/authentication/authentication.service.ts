@@ -4,7 +4,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { UserSignUpRequestDto } from './dto/sign-up.dto';
+import { WrappedUserSignUpDto } from './dto/sign-up.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/user/entities/user.entity';
 import { Repository } from 'typeorm';
@@ -16,7 +16,7 @@ import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { ActiveUserData } from './interfaces/active-user-data.interface';
 import { randomUUID } from 'crypto';
 import { RefreshToken } from './entities/refresh-token.entity';
-import { HashingService } from '../hashing/hashing.service';
+import { HashingService } from '../../shared/hashing/hashing.service';
 import { UserWrapperResponseDto } from 'src/user/dto/user-response.dto';
 
 @Injectable()
@@ -31,8 +31,7 @@ export class AuthenticationService {
     private readonly jwtConfigiguration: ConfigType<typeof jwtConfig>,
   ) {}
 
-  async signUp({ user: requestUser }: UserSignUpRequestDto) {
-    // todo priority, check dupli email and response handling
+  async signUp({ user: requestUser }: WrappedUserSignUpDto) {
     const dbUser = await this.userRepository.findOneBy([
       { email: requestUser.email },
       {
@@ -62,7 +61,7 @@ export class AuthenticationService {
   }
 
   async signIn({ user: requestUser }: UserLoginRequestDto) {
-    const dbUser = await this.userRepository.findOneByOrFail({
+    const dbUser = await this.userRepository.findOneBy({
       email: requestUser.email,
     });
 

@@ -12,7 +12,7 @@ export class UserSignUpDto extends UserLoginDto {
   username: string;
 }
 
-export class UserSignUpRequestDto {
+export class WrappedUserSignUpDto {
   @ValidateNested()
   @IsDefined()
   @IsNotEmptyObject()

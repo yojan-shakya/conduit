@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { HashingService } from './hashing.service';
+import { HashingService } from '../../shared/hashing/hashing.service';
 import { genSalt, hash, compare } from 'bcrypt';
 
 @Injectable()
