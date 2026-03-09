@@ -1,11 +1,21 @@
-import { IsEmail, MinLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsDefined,
+  IsNotEmpty,
+  IsNotEmptyObject,
+  ValidateNested,
+} from 'class-validator';
+import { UserLoginDto } from './log-in.dto';
 
-export class SignUpDto {
-  @IsEmail()
-  // todo @IsNotEmpty() - see what the diff is with and without
-  email: string;
+export class UserSignUpDto extends UserLoginDto {
+  @IsNotEmpty()
+  username: string;
+}
 
-  // todo: character requirements
-  @MinLength(8)
-  password: string;
+export class UserSignUpRequestDto {
+  @ValidateNested()
+  @IsDefined()
+  @IsNotEmptyObject()
+  @Type(() => UserSignUpDto)
+  user: UserSignUpDto;
 }

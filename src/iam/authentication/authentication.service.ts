@@ -1,10 +1,14 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
-import { SignUpDto } from './dto/sign-up.dto';
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { UserSignUpRequestDto } from './dto/sign-up.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/user/entities/user.entity';
 import { Repository } from 'typeorm';
-import { HashingService } from '../hashing/hashing.service';
-import { SignInDto } from './dto/sign-in.dto';
+import { UserLoginRequestDto } from './dto/log-in.dto';
 import { JwtService } from '@nestjs/jwt';
 import jwtConfig from '../config/jwt.config';
 import { type ConfigType } from '@nestjs/config';
@@ -12,6 +16,8 @@ import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { ActiveUserData } from './interfaces/active-user-data.interface';
 import { randomUUID } from 'crypto';
 import { RefreshToken } from './entities/refresh-token.entity';
+import { HashingService } from '../hashing/hashing.service';
+import { UserResponseDto } from 'src/user/dto/user-response.dto';
 
 @Injectable()
 export class AuthenticationService {
@@ -25,18 +31,39 @@ export class AuthenticationService {
     private readonly jwtConfigiguration: ConfigType<typeof jwtConfig>,
   ) {}
 
-  async signUp(signUpDto: SignUpDto) {
+  async signUp({ user: requestUser }: UserSignUpRequestDto) {
     // todo priority, check dupli email and response handling
-    const user = new User();
-    user.email = signUpDto.email;
-    user.password = await this.hashingService.hash(signUpDto.password);
+    const dbUser = await this.userRepository.findOneBy([
+      { email: requestUser.email },
+      {
+        username: requestUser.username,
+      },
+    ]);
 
-    return this.userRepository.save(user);
+    if (dbUser?.email === requestUser.email) {
+      throw new ConflictException('Email already exists');
+    }
+
+    if (dbUser?.username === requestUser.username) {
+      throw new ConflictException('Username already exists');
+    }
+
+    const user = new User();
+    user.email = requestUser.email;
+    user.username = requestUser.username;
+    user.password = await this.hashingService.hash(requestUser.password);
+
+    const savedUser = await this.userRepository.save(user);
+    const { accessToken } = await this._generateTokens(
+      savedUser.id,
+      savedUser.email,
+    );
+    return UserResponseDto.fromEntity(savedUser, accessToken);
   }
 
-  async signIn(signInDto: SignInDto) {
+  async signIn(userLoginRequestDto: UserLoginRequestDto) {
     const dbUser = await this.userRepository.findOneByOrFail({
-      email: signInDto.email,
+      email: userLoginRequestDto.user.email,
     });
 
     if (!dbUser) {
@@ -44,7 +71,7 @@ export class AuthenticationService {
     }
 
     const isEqual = await this.hashingService.compare(
-      signInDto.password,
+      userLoginRequestDto.user.password,
       dbUser.password,
     );
 

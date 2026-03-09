@@ -1,24 +1,25 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { AuthenticationService } from './authentication.service';
-import { SignUpDto } from './dto/sign-up.dto';
-import { SignInDto } from './dto/sign-in.dto';
 import { Auth } from './decorators/auth.decorator';
 import { AUTH_TYPE } from './enum/auth-type.enum';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { UserSignUpRequestDto } from './dto/sign-up.dto';
+import { UserLoginRequestDto } from './dto/log-in.dto';
 
 @Auth(AUTH_TYPE.NONE)
-@Controller('authentication')
+@Controller('users')
 export class AuthenticationController {
   constructor(private readonly authService: AuthenticationService) {}
 
-  @Post('sign-up')
-  signUp(@Body() signUpDto: SignUpDto) {
-    return this.authService.signUp(signUpDto);
+  @Post()
+  signUp(@Body() userSignUpRequestDto: UserSignUpRequestDto) {
+    console.log(userSignUpRequestDto, 'dto');
+    return this.authService.signUp(userSignUpRequestDto);
   }
 
-  @Post('sign-in')
-  signIn(@Body() signInDto: SignInDto) {
-    return this.authService.signIn(signInDto);
+  @Post('login')
+  signIn(@Body() userLoginRequestDto: UserLoginRequestDto) {
+    return this.authService.signIn(userLoginRequestDto);
   }
 
   @Post('refresh-token')
