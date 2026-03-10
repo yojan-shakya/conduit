@@ -23,9 +23,17 @@ export class Comment {
   @Column()
   body: string;
 
-  @ManyToOne(() => User)
+  @Column()
+  articleId: number;
+
+  @Column()
+  authorId: number;
+
+  @ManyToOne(() => User, () => Comment)
   author: User;
 
-  @ManyToOne(() => Article, (article) => article.comments)
+  @ManyToOne(() => Article, (article) => article.comments, {
+    onDelete: 'CASCADE',
+  })
   article: Article;
 }

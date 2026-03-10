@@ -104,6 +104,7 @@ export class UserService {
   }
 
   async followUser(username: string, userId: number) {
+    // todo handle already followed case
     const followingUser = await this.userRepository.findOne({
       where: { username },
     });
