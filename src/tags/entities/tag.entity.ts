@@ -1,14 +1,11 @@
 import { ArticleTag } from 'src/article/entities/article-tag.entity';
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, OneToMany, PrimaryColumn } from 'typeorm';
 
 @Entity()
 export class Tag {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column()
+  @PrimaryColumn()
   name: string;
 
-  @OneToMany(() => ArticleTag, (articleTag) => articleTag.tagId)
+  @OneToMany(() => ArticleTag, (articleTag) => articleTag.tagName)
   article: ArticleTag[];
 }

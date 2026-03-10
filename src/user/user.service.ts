@@ -112,7 +112,7 @@ export class UserService {
       throw new BadRequestException('User does not exist.');
     }
 
-    await this.userFollowRepository.create({
+    await this.userFollowRepository.insert({
       followerId: userId,
       followingId: followingUser.id,
     });

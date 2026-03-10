@@ -21,6 +21,7 @@ export class AuthenticationController {
     return this.authService.signIn(userLoginRequestDto);
   }
 
+  @Auth(AUTH_TYPE.BEARER)
   @Post('refresh-token')
   refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
     return this.authService.refreshTokens(refreshTokenDto);

@@ -17,6 +17,9 @@ export class Article {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @Column()
+  authorId: number;
+
   @Column({ unique: true })
   slug: string;
 
@@ -44,7 +47,7 @@ export class Article {
   )
   favoritedBy: FavoriteArticle[];
 
-  @OneToMany(() => ArticleTag, (articleTag) => articleTag.articleId)
+  @OneToMany(() => ArticleTag, (articleTag) => articleTag.article)
   tags: ArticleTag[];
 
   @OneToMany(() => Comment, (comment) => comment.article)

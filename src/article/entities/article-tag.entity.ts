@@ -5,17 +5,17 @@ import { Tag } from 'src/tags/entities/tag.entity';
 @Entity()
 export class ArticleTag {
   @PrimaryColumn()
-  tagId: number;
-
-  @PrimaryColumn()
   articleId: number;
 
   @CreateDateColumn()
   createdDate: Date;
 
-  @ManyToOne(() => Tag, (tag) => tag.id)
-  tag: number;
+  @PrimaryColumn()
+  tagName: string;
 
-  @ManyToOne(() => Article, (article) => article.id)
-  article: number;
+  @ManyToOne(() => Tag, (tag) => tag.name)
+  tag: Tag;
+
+  @ManyToOne(() => Article, (article) => article.id, { onDelete: 'CASCADE' })
+  article: Article;
 }
