@@ -2,7 +2,7 @@ import { Body, Controller, Get, Put } from '@nestjs/common';
 import { UserService } from './user.service';
 import ActiveUser from 'src/iam/authentication/decorators/active-user.decorator';
 import { ActiveUserData } from 'src/iam/authentication/interfaces/active-user-data.interface';
-import { UpdateUserDto, WrappedUpdateUserDto } from './dto/update-user.dto';
+import { WrappedUpdateUserDto } from './dto/update-user.dto';
 
 @Controller('user')
 export class UserController {

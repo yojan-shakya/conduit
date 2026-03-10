@@ -6,10 +6,7 @@ import {
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import {
-  UserResponseDto,
-  UserWrapperResponseDto,
-} from './dto/user-response.dto';
+import { UserWrapperResponseDto } from './dto/user-response.dto';
 import { WrappedUpdateUserDto } from './dto/update-user.dto';
 import { HashingService } from 'src/shared/hashing/hashing.service';
 import { UserFollow } from './entities/user-follows.entity';
@@ -90,6 +87,7 @@ export class UserService {
   }
 
   async getProfile(followingUsername: string, userId: number) {
+    // todo priority - check username is following username is different than users' username
     const followingUser = await this.userRepository.findOne({
       where: { username: followingUsername },
     });
@@ -103,5 +101,39 @@ export class UserService {
     });
 
     return ProfileResponseDto.fromEntity(followingUser, isFollowing);
+  }
+
+  async followUser(username: string, userId: number) {
+    const followingUser = await this.userRepository.findOne({
+      where: { username },
+    });
+
+    if (!followingUser) {
+      throw new BadRequestException('User does not exist.');
+    }
+
+    await this.userFollowRepository.create({
+      followerId: userId,
+      followingId: followingUser.id,
+    });
+
+    return ProfileResponseDto.fromEntity(followingUser, true);
+  }
+
+  async unfollowUser(username: string, userId: number) {
+    const followingUser = await this.userRepository.findOne({
+      where: { username },
+    });
+
+    if (!followingUser) {
+      throw new BadRequestException('User does not exist.');
+    }
+
+    await this.userFollowRepository.delete({
+      followerId: userId,
+      followingId: followingUser.id,
+    });
+
+    return ProfileResponseDto.fromEntity(followingUser, false);
   }
 }
