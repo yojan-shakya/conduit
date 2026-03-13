@@ -7,6 +7,8 @@ import { ArticleTag } from './entities/article-tag.entity';
 import { FavoriteArticle } from './entities/favorite-article.entity';
 import { Tag } from 'src/tags/entities/tag.entity';
 import { UserFollow } from 'src/user/entities/user-follows.entity';
+import { FavoriteService } from './favorite.service';
+import { FavoriteController } from './favorite.controller';
 
 @Module({
   imports: [
@@ -19,7 +21,7 @@ import { UserFollow } from 'src/user/entities/user-follows.entity';
     ]),
   ],
 
-  controllers: [ArticleController],
-  providers: [ArticleService],
+  controllers: [ArticleController, FavoriteController],
+  providers: [ArticleService, FavoriteService],
 })
 export class ArticleModule {}

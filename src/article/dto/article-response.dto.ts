@@ -41,6 +41,7 @@ export class ArticleResponseDto {
     article: Article | null,
     favorited: boolean,
     following: boolean,
+    overrides?: Partial<ArticleResponseDto>,
   ) {
     if (!article) {
       return null;
@@ -54,6 +55,7 @@ export class ArticleResponseDto {
         favorited,
         description: article.desc,
         author: { ...article.author, following },
+        ...overrides,
       },
       { excludeExtraneousValues: true },
     );

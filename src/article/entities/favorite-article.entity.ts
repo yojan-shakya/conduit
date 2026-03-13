@@ -1,11 +1,5 @@
 import { User } from 'src/user/entities/user.entity';
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  ManyToOne,
-  PrimaryColumn,
-} from 'typeorm';
+import { CreateDateColumn, Entity, ManyToOne, PrimaryColumn } from 'typeorm';
 import { Article } from './article.entity';
 
 @Entity()
